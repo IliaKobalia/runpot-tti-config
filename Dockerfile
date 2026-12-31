@@ -22,11 +22,11 @@ RUN wget -q --show-progress \
 # 2. Текстовые энкодеры (CLIP-L + T5-XXL FP8)
 RUN wget -q --show-progress \
     -O /comfyui/models/clip/clip_l.safetensors \
-    "https://huggingface.co/comfy-Org/flux1_text_encoders/resolve/main/clip_l.safetensors"
+    "https://huggingface.co/Comfy-Org/flux1_text_encoders/resolve/main/clip_l.safetensors"
 
 RUN wget -q --show-progress \
     -O /comfyui/models/clip/t5xxl_fp8_e4m3fn_scaled.safetensors \
-    "https://huggingface.co/comfy-Org/flux1_text_encoders/resolve/main/t5xxl_fp8_e4m3fn_scaled.safetensors"
+    "https://huggingface.co/Comfy-Org/flux1_text_encoders/resolve/main/t5xxl_fp8_e4m3fn_scaled.safetensors"
 
 # 3. VAE
 RUN wget -q --show-progress \
