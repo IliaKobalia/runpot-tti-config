@@ -5,30 +5,31 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
+    git \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Создаём папки под компоненты FLUX
+# Устанавливаем IPAdapter Plus (если его нет в базовом образе)
+RUN cd /comfyui/custom_nodes && \
+    git clone https://github.com/cubiq/ComfyUI_IPAdapter_plus.git
+
+# Создаём папки под модели
 RUN mkdir -p \
-    /comfyui/models/unet \
-    /comfyui/models/clip \
-    /comfyui/models/vae
+    /comfyui/models/checkpoints \
+    /comfyui/models/ipadapter \
+    /comfyui/models/clip_vision
 
-# 1. Основная модель FLUX.1 Kontext (FP8 scaled)
+# 1. Основная модель Animagine XL 3.1
 RUN wget -q --show-progress \
-    -O /comfyui/models/unet/flux1-dev-kontext_fp8_scaled.safetensors \
-    "https://huggingface.co/Comfy-Org/flux1-kontext-dev_ComfyUI/resolve/main/split_files/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors"
+    -O /comfyui/models/checkpoints/animagine-xl-3.1.safetensors \
+    "https://huggingface.co/cagliostrolab/animagine-xl-3.1/resolve/main/animagine-xl-3.1.safetensors"
 
-# 2. Текстовые энкодеры (CLIP-L + T5-XXL FP8)
+# 2. IP-Adapter Plus (SDXL ViT-H)
 RUN wget -q --show-progress \
-    -O /comfyui/models/clip/clip_l.safetensors \
-    "https://huggingface.co/Comfy-Org/flux1_text_encoders/resolve/main/clip_l.safetensors"
+    -O /comfyui/models/ipadapter/ip-adapter-plus_sdxl_vit-h.safetensors \
+    "https://huggingface.co/h94/IP-Adapter/resolve/main/sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors"
 
+# 3. CLIP Vision (ViT-H-14)
 RUN wget -q --show-progress \
-    -O /comfyui/models/clip/t5xxl_fp8_e4m3fn_scaled.safetensors \
-    "https://huggingface.co/Comfy-Org/flux1_text_encoders/resolve/main/t5xxl_fp8_e4m3fn_scaled.safetensors"
-
-# 3. VAE
-RUN wget -q --show-progress \
-    -O /comfyui/models/vae/ae.safetensors \
-    "https://huggingface.co/Comfy-Org/Lumina_Image_2.0_Repackaged/resolve/main/split_files/vae/ae.safetensors"
+    -O /comfyui/models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors \
+    "https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors"
